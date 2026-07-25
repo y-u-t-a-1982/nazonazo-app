@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>パパからのなぞなぞ挑戦状</title>
+
+  <!-- Tailwind CSS (CDN版。ビルド不要のプロトタイプ用。本番運用する場合は Vite 等でのビルドを推奨) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React / ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel standalone（ブラウザ上で JSX を変換するため。プロトタイプ用） -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    html, body { font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="src/riddles.js?v=8"></script>
+  <script>
+    // Babel standalone の自動スキャン（type="text/babel" src=...）は既定で
+    // automatic JSX runtime（import文）を出力してしまい、非モジュール環境では
+    // 実行時エラーになるため、classic runtime を明示して手動でロードする。
+    fetch("src/app.jsx?v=8")
+      .then((res) => res.text())
+      .then((code) => {
+        const transformed = Babel.transform(code, {
+          presets: [["react", { runtime: "classic" }]],
+          filename: "app.jsx",
+        }).code;
+        (0, eval)(transformed);
+      })
+      .catch((err) => {
+        document.getElementById("root").innerHTML =
+          '<p style="padding:2rem;color:#b91c1c;">アプリの読み込みに失敗しました: ' + err.message + "</p>";
+      });
+  </script>
+</body>
+</html>
